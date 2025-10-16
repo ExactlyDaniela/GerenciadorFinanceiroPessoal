@@ -1,0 +1,74 @@
+// script.js
+
+let transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+
+function atualizarDashboard() {
+  const saldo = transacoes.reduce((acc, t) => {
+    return t.tipo === 'receita' ? acc + t.valor : acc - t.valor;
+  }, 0);
+
+  document.getElementById('saldo').innerText = `Saldo Atual: R$ ${saldo.toFixed(2)}`;
+}
+
+function renderizarTransacoes() {
+  const tbody = document.getElementById('lista-transacoes');
+  tbody.innerHTML = '';
+
+  transacoes.forEach((t, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.descricao}</td>
+      <td>R$ ${t.valor.toFixed(2)}</td>
+      <td>${t.tipo}</td>
+      <td>${t.data}</td>
+      <td>${t.categoria}</td>
+      <td>
+        <button onclick="editarTransacao(${index})">Editar</button>
+        <button onclick="removerTransacao(${index})">Excluir</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  atualizarDashboard();
+}
+
+function salvarTransacoes() {
+  localStorage.setItem('transacoes', JSON.stringify(transacoes));
+}
+
+document.getElementById('form-transacao').addEventListener('submit', function (e) {
+  e.preventDefault();
+
+  const nova = {
+    descricao: document.getElementById('descricao').value,
+    valor: parseFloat(document.getElementById('valor').value),
+    tipo: document.getElementById('tipo').value,
+    data: document.getElementById('data').value,
+    categoria: document.getElementById('categoria').value
+  };
+
+  transacoes.push(nova);
+  salvarTransacoes();
+  renderizarTransacoes();
+  this.reset();
+});
+
+function removerTransacao(index) {
+  transacoes.splice(index, 1);
+  salvarTransacoes();
+  renderizarTransacoes();
+}
+
+function editarTransacao(index) {
+  const t = transacoes[index];
+  document.getElementById('descricao').value = t.descricao;
+  document.getElementById('valor').value = t.valor;
+  document.getElementById('tipo').value = t.tipo;
+  document.getElementById('data').value = t.data;
+  document.getElementById('categoria').value = t.categoria;
+
+  transacoes.splice(index, 1); // remove original
+}
+
+renderizarTransacoes();
